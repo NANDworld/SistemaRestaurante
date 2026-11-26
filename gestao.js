@@ -186,11 +186,29 @@ function updateOverview() {
   menu.textContent = published ? `Publicado · ${saved.items.length} ${saved.items.length === 1 ? 'item' : 'itens'}` : 'Aguardando publicação';
   menu.toggleAttribute('data-ready', published);
   menu.removeAttribute('data-error');
+  // Feedback visual baseado no status
+  if (published) {
+    menu.style.color = getComputedStyle(document.documentElement).getPropertyValue('--success').trim();
+  } else {
+    menu.style.color = getComputedStyle(document.documentElement).getPropertyValue('--danger').trim();
+  }
   const contact = $('contact-state');
   contact.textContent = saved.phone ? 'WhatsApp cadastrado' : 'WhatsApp pendente';
   contact.toggleAttribute('data-ready', Boolean(saved.phone));
+  // Mudar cor do estado do contato
+  if (saved.phone) {
+    contact.style.color = getComputedStyle(document.documentElement).getPropertyValue('--success').trim();
+  } else {
+    contact.style.color = getComputedStyle(document.documentElement).getPropertyValue('--danger').trim();
+  }
   $('wait-state').textContent = saved.waitMinutes ? saved.waitMinutes + ' min' : 'Não informada';
   $('pix-state').textContent = saved.pixKey ? 'Pix cadastrado' : 'Pix sem chave';
+  // Feedback visual do Pix
+  if (saved.pixKey) {
+    $('pix-state').style.color = getComputedStyle(document.documentElement).getPropertyValue('--success').trim();
+  } else {
+    $('pix-state').style.color = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim();
+  }
   if (saved.today) {
     const date = new Date(saved.today + 'T12:00:00Z');
     $('dashboard-date').textContent = new Intl.DateTimeFormat('pt-BR', {
@@ -247,14 +265,31 @@ function updateDraft() {
   } catch {
     state.textContent = 'Alterações pendentes. Publique antes de sair para guardar suas edições.';
   }
+  // Animação visual quando itens são adicionados/removidos
+  const itemCount = $('editor-items').children.length;
+  $('editor-count').style.transition = 'color 0.3s';
+  if (itemCount === 0) {
+    $('editor-count').style.color = var(--muted);
+  }
   $('undo-removal').hidden = !removed;
-  $('restore-item').disabled = items.length >= 20;
+  $('restore-item').disabled = itemCount >= 20;
 }
 
 function fieldError(input, message) {
-  if (message) input.setAttribute('aria-invalid', 'true');
-  else input.removeAttribute('aria-invalid');
-  $(input.getAttribute('aria-describedby').split(' ')[0]).textContent = message;
+  if (message) {
+    input.setAttribute('aria-invalid', 'true');
+    // Adiciona classe de erro para styling visual
+    input.classList.add('field-error-active');
+    // Remove mensagem anterior e adiciona nova
+    const describedBy = input.getAttribute('aria-describedby');
+    const existingLabel = document.getElementById(
+      describedBy ? describedBy.split(' ')[0] : null
+    );
+    if (existingLabel) existingLabel.textContent = message;
+  } else {
+    input.removeAttribute('aria-invalid');
+    input.classList.remove('field-error-active');
+  }
 }
 
 function renderOfferPicker(panel) {
@@ -320,7 +355,11 @@ function validateMenu(items) {
     const key = nameKey(item.name);
     const price = cents(item.priceText);
     const original = cents(item.originalPriceText);
-    fieldError(row.offers.querySelector('[data-field=originalPrice]'), !item.originalPriceText.trim() || (original > price && original <= 999999) ? '' : 'O preço antigo deve ser maior que o preço atual.');
+    // Validação do preço antigo
+    const oldPriceInput = row.offers.querySelector('[data-field=originalPrice]');
+    const oldPriceValid = !item.originalPriceText.trim() || (original > price && original <= 999999);
+    fieldError(oldPriceInput, oldPriceValid ? '' : 'O preço antigo deve ser maior que o preço atual e menor ou igual a R$ 9.999,99.');
+    // Validação do bundle/promoção
     const bundle = item.bundleText.split('\n').map(line=>line.trim()).filter(Boolean);
     const quantitiesValid = [...row.offers.querySelectorAll('.offer-product')].every(option=>{
       const checked = option.querySelector('[data-offer-select]').checked;
@@ -329,17 +368,25 @@ function validateMenu(items) {
     });
     const bundleError = row.promotionDraft && !bundle.length ? 'Selecione os produtos da promoção.' :
       bundle.length > 10 ? 'Selecione até 10 produtos.' : !quantitiesValid ? 'Use quantidades inteiras de 1 a 20.' : '';
-    fieldError(row.offers.querySelector('[data-field=bundle]'), bundleError);
-    fieldError(row.querySelector('[data-field=name]'), !key ? 'Informe o nome do prato.' : names.has(key) ? 'Já existe um prato com este nome.' : '');
+    const bundleInput = row.offers.querySelector('[data-field=bundle]');
+    fieldError(bundleInput, bundleError);
+    // Validação do nome do prato
+    const nameInput = row.querySelector('[data-field=name]');
+    const nameValid = key ? !names.has(key) : false;
+    fieldError(nameInput, !key ? 'Informe o nome do prato.' : names.has(key) ? 'Já existe um prato com este nome.' : '');
+    // Validação do preço do item
     fieldError(row.querySelector('[data-field=price]'), price >= 1 && price <= 999999 ? '' : 'Informe um preço entre R$ 0,01 e R$ 9.999,99.');
     names.add(key);
+    // Validação dos adicionais
     const addonNames = new Set();
     [...row.querySelector('[data-addon-list]').children].forEach((addonRow, addonIndex) => {
       const addon = item.addons[addonIndex];
       const addonKey = nameKey(addon.name);
       const addonPrice = cents(addon.priceText);
-      fieldError(addonRow.querySelector('[data-addon-name]'), !addonKey ? 'Informe o nome do adicional.' : addonNames.has(addonKey) ? 'Já existe um adicional com este nome no produto.' : '');
-      fieldError(addonRow.querySelector('[data-addon-price]'), addonPrice >= 0 && addonPrice <= 999999 ? '' : 'Informe um preço de R$ 0,00 a R$ 9.999,99.');
+      const addonNameInput = addonRow.querySelector('[data-addon-name]');
+      const addonPriceInput = addonRow.querySelector('[data-addon-price]');
+      fieldError(addonNameInput, !addonKey ? 'Informe o nome do adicional.' : addonNames.has(addonKey) ? 'Já existe um adicional com este nome no produto.' : '');
+      fieldError(addonPriceInput, addonPrice >= 0 && addonPrice <= 999999 ? '' : 'Informe um preço de R$ 0,00 a R$ 9.999,99.');
       addonNames.add(addonKey);
     });
   });

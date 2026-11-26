@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="description" content="Cardápio do dia e pedidos online do Restaurante Fontenele.">
+  <meta name="description" content="Cardápio do dia e pedidos online do Restaurante Fontenele">
   <meta name="theme-color" content="#075930">
   <title>Restaurante Fontenele · Cardápio e pedidos</title>
   <link rel="stylesheet" href="/style.css">
@@ -11,69 +11,113 @@
   <script type="module" src="/app.js"></script>
 </head>
 <body class="storefront">
-  <a class="skip-link" href="#cardapio">Ir para o cardápio</a>
-  <header class="topbar"><div class="wrap top-inner">
-    <a class="brand" href="/" aria-label="Restaurante Fontenele, início">
-      <span class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 14h16a8 8 0 0 1-16 0ZM2 14h20M9 5c-3 3 3 3 0 6m6-8c-3 3 3 4 0 7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <span><small>RESTAURANTE</small><b>Fontenele</b></span>
-    </a>
-    <nav aria-label="Navegação principal">
-      <a href="#cardapio" class="nav-menu">Cardápio</a>
-      <a href="#carrinho" class="nav-cart"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8h16l1 13H3L4 8Z" stroke-linejoin="round"/><path d="M8 9V6a4 4 0 0 1 8 0v3" stroke-linecap="round"/></svg> Meu pedido <span id="nav-count">0</span></a>
-    </nav>
-  </div></header>
 
+  <!-- Skip link para acessibilidade -->
+  <a class="skip-link" href="#cardapio">Pular para o cardápio</a>
+
+  <!-- Barra de topo fixa com navegação -->
+  <header class="topbar" aria-labelledby="topbar-title">
+    <div class="wrap top-inner">
+      <a class="brand" href="/" aria-label="Restaurante Fontenele, início">
+        <span class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 14h16a8 8 0 0 1-16 0ZM2 14h20M9 5c-3 3 3 3 0 6m6-8c-3 3 3 4 0 7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span><small>RESTAURANTE</small><b>Fontenele</b></span>
+      </a>
+      <nav aria-label="Navegação principal">
+        <a href="#cardapio" class="nav-menu">Cardápio</a>
+        <a href="#carrinho" class="nav-cart"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8h16l1 13H3L4 8Z" stroke-linejoin="round"/><path d="M8 9V6a4 4 0 0 1 8 0v3" stroke-linecap="round"/></svg> Meu pedido <span id="nav-count">0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Seção principal -->
   <main class="wrap">
-    <header class="menu-intro">
+    <!-- Hero/Intro - área destaque do cardápio de hoje -->
+    <section class="menu-intro" aria-labelledby="menu-intro-title">
       <div class="menu-intro-copy">
         <p class="service-label">Entrega e retirada</p>
-        <h1>Almoço no <br><span>Fontenele</span></h1>
+        <h1 id="menu-intro-title">Almoço no <span>Fontenele</span></h1>
         <p class="menu-lead">Escolha o que vai pro seu prato no cardápio de hoje.</p>
         <a class="button hero-action" href="#cardapio">Ver cardápio <span aria-hidden="true">↓</span></a>
       </div>
       <div class="menu-intro-photo">
-        <img src="/banner-fontenele.jpg" alt="Prato de frango grelhado com arroz, feijão e salada" width="1993" height="789" fetchpriority="high">
+        <!-- Imagem hero - usa o banner existente, mas com styling melhorado -->
+        <img src="/banner-fontenele.jpg" alt="Prato do dia do Restaurante Fontenele" width="1993" height="789" fetchpriority="high" loading="lazy" style="width:100%;height:auto;max-height:400px;border-radius:1.5rem 1.5rem 0 0;">
       </div>
-    </header>
+    </section>
+
+    <!-- Layout principal: cardápio + carrinho -->
     <div class="order-layout">
+      <!-- Seção do cardápio -->
       <section class="menu-section" id="cardapio" aria-labelledby="menu-title" tabindex="-1">
         <header class="catalog-heading">
           <div>
             <p id="menu-date" class="date"></p>
             <h2 id="menu-title">Cardápio do dia</h2>
           </div>
-          <p id="wait-estimate" class="wait-estimate" hidden></p>
+          <p id="wait-estimate" class="wait-estimate" hidden>Espera média: <span aria-live="polite"></span> min</p>
         </header>
         <div class="catalog-tools">
           <div id="filters" class="filters" role="group" aria-label="Categorias do cardápio"></div>
         </div>
-        <p id="menu-note" class="subtitle" hidden></p>
+        <p id="menu-note" class="subtitle" hidden>Cardápio interativo - clique em um item para adicionar ao pedido.</p>
         <p id="feedback" class="feedback success-feedback" role="status"></p>
         <ul id="menu-items" class="menu-items" aria-label="Itens do cardápio"></ul>
-        <p id="empty-menu" class="empty-menu" role="status">Carregando o cardápio…</p>
+        <p id="empty-menu" class="empty-menu" role="status">O cardápio de hoje ainda não foi publicado. Volte mais tarde.</p>
       </section>
+
+      <!-- Rail lateral com carrinho -->
       <div class="order-rail">
-      <aside id="carrinho" class="cart" aria-labelledby="cart-title" tabindex="-1">
-        <div class="cart-head"><h2 id="cart-title">Meu pedido</h2><span id="cart-count" class="cart-count">0 itens</span></div>
-        <div id="cart-empty" class="cart-empty"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16l1 13H3L4 8Z" stroke-linejoin="round"/><path d="M8 9V6a4 4 0 0 1 8 0v3" stroke-linecap="round"/></svg><b>Seu carrinho está vazio</b><p>Adicione um item do cardápio para começar.</p></div>
-        <ul id="cart-items" class="cart-items" aria-label="Itens no carrinho"></ul>
-        <div class="subtotal"><span>Subtotal</span><strong id="subtotal">R$ 0,00</strong></div>
-        <button id="checkout-open" class="button primary full" type="button" disabled>Continuar pedido <span aria-hidden="true">→</span></button>
-        <p class="cart-note">Você confere o resumo antes de abrir o WhatsApp.</p>
-      </aside>
+        <aside id="carrinho" class="cart" aria-labelledby="cart-title" tabindex="-1">
+          <div class="cart-head">
+            <h2 id="cart-title">Meu pedido</h2>
+            <span id="cart-count" class="cart-count" aria-live="polite" role="status">0 itens</span>
+          </div>
+          <div id="cart-empty" class="cart-empty">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M4 8h16l1 13H3L4 8Z" stroke-linejoin="round"/>
+              <path d="M8 9V6a4 4 0 0 1 8 0v3" stroke-linecap="round"/>
+            </svg>
+            <b>Seu carrinho está vazio</b>
+            <p>Adicione um item do cardápio para começar.</p>
+          </div>
+          <ul id="cart-items" class="cart-items" aria-label="Itens no carrinho"></ul>
+          <div class="subtotal">
+            <span>Subtotal</span>
+            <strong id="subtotal">R$ 0,00</strong>
+          </div>
+          <button id="checkout-open" class="button primary full" type="button" disabled>Continuar pedido <span aria-hidden="true">→</span></button>
+          <p class="cart-note">Confira o resumo antes de abrir o WhatsApp.</p>
+        </aside>
       </div>
     </div>
   </main>
 
-  <div id="mobile-cart" class="mobile-cart" hidden>
-    <a href="#carrinho" class="mobile-cart-info" aria-label="Ver itens do pedido"><span id="mobile-cart-count">Meu pedido</span><strong id="mobile-cart-total">R$ 0,00</strong></a>
+  <!-- Carrinho mobile - aparece em telas menores -->
+  <footer id="mobile-cart" class="mobile-cart" hidden aria-label="Carrinho de compras">
+    <a href="#carrinho" class="mobile-cart-info" aria-label="Ver itens do pedido">
+      <span id="mobile-cart-count">Meu pedido</span>
+      <strong id="mobile-cart-total">R$ 0,00</strong>
+    </a>
     <button id="mobile-checkout" class="button primary" type="button">Continuar pedido <span aria-hidden="true">→</span></button>
-  </div>
+  </footer>
 
-  <footer class="footer"><div class="wrap"><span>Restaurante Fontenele</span><a href="#cardapio">Voltar ao cardápio ↑</a></div></footer>
+  <!-- Rodapé -->
+  <footer class="footer">
+    <div class="wrap">
+      <span>Restaurante Fontenele</span>
+      <nav aria-label="Navegação rápida">
+        <a href="#cardapio">Voltar ao cardápio</a>
+        <a href="#carrinho">Ver pedido</a>
+      </nav>
+    </div>
+  </footer>
 
+  <!-- Dialog: Seleção de adicionais do produto -->
   <dialog id="product-options" aria-labelledby="product-options-title">
-    <div class="dialog-head"><h2 id="product-options-title"></h2><button id="product-options-close" class="close" type="button" aria-label="Fechar adicionais">×</button></div>
+    <div class="dialog-head">
+      <h2 id="product-options-title"></h2>
+      <button id="product-options-close" class="close" type="button" aria-label="Fechar adicionais">×</button>
+    </div>
     <form id="product-options-form">
       <fieldset><legend>Adicionais opcionais</legend><div id="product-addon-list"></div></fieldset>
       <div class="subtotal"><span>Total</span><strong id="product-options-total" aria-live="polite"></strong></div>
@@ -81,29 +125,64 @@
     </form>
   </dialog>
 
+  <!-- Dialog: Checkout final -->
   <dialog id="checkout" aria-labelledby="checkout-title">
-    <div class="dialog-head"><div><div id="checkout-step" class="eyebrow">1 DE 2 · DADOS DO PEDIDO</div><h2 id="checkout-title" tabindex="-1">Finalizar pedido</h2></div><button class="close" type="button" data-close="checkout" aria-label="Fechar">×</button></div>
+    <div class="dialog-head">
+      <div>
+        <div id="checkout-step" class="eyebrow">1 DE 2 · DADOS DO PEDIDO</div>
+        <h2 id="checkout-title" tabindex="-1">Finalizar pedido</h2>
+      </div>
+      <button class="close" type="button" data-close="checkout" aria-label="Fechar">×</button>
+    </div>
     <form id="checkout-form">
-      <fieldset><legend>Entrega ou retirada?</legend><div class="choices">
-        <label><input type="radio" name="mode" value="pickup" checked> Retirada</label>
-        <label><input type="radio" name="mode" value="delivery"> Entrega <span id="fee-label"></span></label>
-      </div></fieldset>
+      <fieldset>
+        <legend>Entrega ou retirada?</legend>
+        <div class="choices">
+          <label><input type="radio" name="mode" value="pickup" checked> Retirada</label>
+          <label><input type="radio" name="mode" value="delivery"> Entrega <span id="fee-label"></span></label>
+        </div>
+      </fieldset>
       <div class="checkout-fields">
-      <label for="name">Nome</label><input id="name" name="name" autocomplete="name" minlength="2" maxlength="70" required>
-      <label for="customer-phone">Telefone com DDD</label><input id="customer-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" required placeholder="Ex.: (85) 99999-9999">
-      <div id="address-box" hidden>
-        <label for="street">Rua</label><input id="street" name="street" autocomplete="address-line1" maxlength="120">
-        <label for="address-number">Número</label><input id="address-number" name="number" maxlength="20" placeholder="Ex.: 123 ou s/n">
-        <label for="neighborhood">Bairro</label><input id="neighborhood" name="neighborhood" maxlength="80">
+        <label for="name">Nome</label>
+        <input id="name" name="name" autocomplete="name" minlength="2" maxlength="70" required>
+
+        <label for="customer-phone">Telefone com DDD</label>
+        <input id="customer-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" required placeholder="Ex.: (85) 99999-9999">
+
+        <div id="address-box" hidden>
+          <label for="street">Rua</label>
+          <input id="street" name="street" autocomplete="address-line1" maxlength="120">
+          <label for="address-number">Número</label>
+          <input id="address-number" name="number" maxlength="20" placeholder="Ex.: 123 ou s/n">
+          <label for="neighborhood">Bairro</label>
+          <input id="neighborhood" name="neighborhood" maxlength="80">
+        </div>
+
+        <label for="payment">Forma de pagamento</label>
+        <select id="payment" name="payment" required>
+          <option value="pix">Pix</option>
+          <option value="card">Cartão no recebimento</option>
+          <option value="cash">Dinheiro</option>
+        </select>
+
+        <div id="change-box" hidden>
+          <label for="change">Troco para quanto? (opcional)</label>
+          <input id="change" name="change" inputmode="decimal" placeholder="Ex.: 50,00" maxlength="12">
+        </div>
+
+        <div id="checkout-product-notes"></div>
       </div>
-      <label for="payment">Forma de pagamento</label><select id="payment" name="payment" required><option value="pix">Pix</option><option value="card">Cartão no recebimento</option><option value="cash">Dinheiro</option></select>
-      <div id="change-box" hidden><label for="change">Troco para quanto? (opcional)</label><input id="change" name="change" inputmode="decimal" placeholder="Ex.: 50,00" maxlength="12"></div>
-      <div id="checkout-product-notes"></div>
+
+      <div class="subtotal">
+        <span>Total</span>
+        <strong id="checkout-total"></strong>
       </div>
-      <div class="subtotal"><span>Total</span><strong id="checkout-total"></strong></div>
+
       <p id="checkout-error" class="feedback" role="alert"></p>
+
       <button type="submit" class="button primary full">Ver resumo <span aria-hidden="true">→</span></button>
     </form>
+
     <section id="summary-box" hidden>
       <p>Confira seu pedido.</p>
       <p id="receipt-notice" class="feedback" role="status"></p>
@@ -115,10 +194,19 @@
         <button id="copy-pix" class="button secondary" type="button">Copiar chave Pix</button>
         <p id="pix-copy-feedback" class="feedback" role="status"></p>
       </section>
-      <label class="sr-only" for="summary">Texto para copiar</label><textarea id="summary" rows="6" readonly hidden></textarea>
+
+      <label class="sr-only" for="summary">Texto para copiar</label>
+      <textarea id="summary" rows="6" readonly hidden></textarea>
+
       <p id="handoff-note" class="cart-note"></p>
+
       <button id="whatsapp" class="button primary full" type="button" hidden>Abrir no WhatsApp <span aria-hidden="true">↗</span></button>
-      <div class="summary-actions"><button id="summary-edit" class="link-button" type="button">← Editar dados</button><button id="summary-copy" class="button secondary" type="button">Copiar resumo</button></div>
+
+      <div class="summary-actions">
+        <button id="summary-edit" class="link-button" type="button">← Editar dados</button>
+        <button id="summary-copy" class="button secondary" type="button">Copiar resumo</button>
+      </div>
+
       <p id="copy-feedback" class="feedback" role="status"></p>
     </section>
   </dialog>

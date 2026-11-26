@@ -54,14 +54,33 @@ function renderMenu() {
     : demo ? 'Cardápio de exemplo. Monte um pedido para testar o fluxo.' : '';
   $('filters').hidden = !items.length;
   $('filters').innerHTML = menuFilters.map(group=>`<button type="button" class="filter" data-filter="${group}" aria-pressed="${group===state.filter}" aria-controls="menu-items">${group}</button>`).join('');
+  // Renderiza itens do cardápio com melhor apresentação visual
   $('menu-items').innerHTML = items.map((item,index)=>{
     if (!matchesFilter(item)) return '';
     const action = 'Adicionar';
     const label = `${action} ${item.name}`;
-    return `<li class="menu-item">${item.imageUrl ? `<img class="product-photo" src="${esc(item.imageUrl)}" width="600" height="400" alt="" loading="lazy" decoding="async">` : ''}
-    <div class="item-meta"><span class="index"><span class="sr-only">Opção </span>${index+1}</span></div>
-    <div class="item-copy"><span class="item-category">${esc(item.category)}${item.originalPrice ? ' · Promoção' : ''}${item.bundle?.length ? ' · Combo' : ''}</span><h3>${esc(item.name)}</h3>${item.description ? `<p>${esc(item.description)}</p>` : ''}${item.bundle?.length ? `<p>Inclui: ${esc(item.bundle.join(' + '))}</p>` : ''}</div>
-    <div class="item-right"><span>${item.originalPrice ? `<del class="old-price"><span class="sr-only">Preço antigo: </span>${money(item.originalPrice)}</del> ` : ''}<strong>${money(item.price)}</strong></span><button type="button" class="add" data-add="${index}" aria-label="${esc(label)}"><span aria-hidden="true">+</span> ${action}</button></div></li>`;
+    const isPromo = item.originalPrice > item.price || item.bundle?.length;
+    const isBundle = item.bundle?.length;
+    return `<li class="menu-item" aria-label="${esc(item.name)}">
+    ${item.imageUrl ? `<img class="product-photo" src="${esc(item.imageUrl)}" width="600" height="400" alt="${esc(item.name)}" loading="lazy" decoding="async">` : ''}
+    <div class="item-meta">
+      <span class="index"><span class="sr-only">Opção </span>${index+1}</span>
+    </div>
+    <div class="item-copy">
+      <span class="item-category">${esc(item.category)}${isPromo ? ' · Promoção' : ''}${isBundle ? ' · Combo' : ''}</span>
+      <h3>${esc(item.name)}</h3>
+      ${item.description ? `<p>${esc(item.description)}</p>` : ''}
+      ${isBundle ? `<p>Inclui: ${esc(item.bundle.join(' + '))}</p>` : ''}
+    </div>
+    <div class="item-right">
+      ${item.originalPrice ? `<del class="old-price"><span class="sr-only">Preço antigo: </span>${money(item.originalPrice)}</del> ` : ''}
+      <strong>${money(item.price)}</strong>
+    </div>
+    <div class="item-actions">
+      <button type="button" class="add" data-add="${index}" aria-label="${esc(label)}">
+        <span aria-hidden="true">+</span> ${action}
+      </button>
+    </div></li>`;
   }).join('');
   $('empty-menu').hidden = items.some(matchesFilter);
   $('empty-menu').textContent = !items.length ? 'O cardápio de hoje ainda não foi publicado.' : state.filter === 'Promoções' ? 'Nenhuma promoção disponível hoje.' : 'Nenhum item nesta categoria hoje.';
