@@ -1,0 +1,9 @@
+name = "restaurante-fontenele"
+main = "dist/server/index.js"
+compatibility_date = "2024-03-20"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "familia-pedidos-db"
+database_id = "ce31c7a3-63f8-4d44-b689-5b57a40117fd"
+
